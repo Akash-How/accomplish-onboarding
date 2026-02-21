@@ -1,0 +1,200 @@
+﻿{
+  "workflow_id": "employee_onboarding_workspace_provisioning",
+  "mode": "plan_then_execute",
+  "description": "Deterministic onboarding workflow using Accomplish with config parsing, GitHub, Calendar, workspace provisioning, and Slack integration",
+  "phases": [
+    {
+      "phase_id": "PHASE_1_PARSE_CONFIG",
+      "notify": true,
+      "actions": [
+        {
+          "action_id": "READ_CONFIG",
+          "type": "read",
+          "target": "C:\\Users\\PC\\Desktop\\Accomplish\\employee_config.md",
+          "store_output_as": "config_raw"
+        },
+        {
+          "action_id": "EXTRACT_EMPLOYEE_NAME",
+          "type": "extract",
+          "source": "config_raw",
+          "pattern": "employee:[\\s\\S]*?name:\\s*(.*)",
+          "store_output_as": "employee_name"
+        },
+        {
+          "action_id": "EXTRACT_EMPLOYEE_FOLDER",
+          "type": "extract",
+          "source": "config_raw",
+          "pattern": "employee:[\\s\\S]*?folder:\\s*(.*)",
+          "store_output_as": "employee_folder"
+        },
+        {
+          "action_id": "EXTRACT_ROLE",
+          "type": "extract",
+          "source": "config_raw",
+          "pattern": "employee:[\\s\\S]*?role:\\s*(.*)",
+          "store_output_as": "employee_role"
+        },
+        {
+          "action_id": "EXTRACT_START_DATE",
+          "type": "extract",
+          "source": "config_raw",
+          "pattern": "employee:[\\s\\S]*?start_date:\\s*(.*)",
+          "store_output_as": "employee_start_date"
+        },
+        {
+          "action_id": "EXTRACT_PROJECT_NAME",
+          "type": "extract",
+          "source": "config_raw",
+          "pattern": "project:[\\s\\S]*?name:\\s*(.*)",
+          "store_output_as": "project_name"
+        },
+        {
+          "action_id": "EXTRACT_GITHUB_OWNER",
+          "type": "extract",
+          "source": "config_raw",
+          "pattern": "github:[\\s\\S]*?owner:\\s*(.*)",
+          "store_output_as": "github_owner"
+        },
+        {
+          "action_id": "EXTRACT_GITHUB_REPO",
+          "type": "extract",
+          "source": "config_raw",
+          "pattern": "github:[\\s\\S]*?repo:\\s*(.*)",
+          "store_output_as": "github_repo"
+        },
+        {
+          "action_id": "BUILD_REPOSITORY_URL",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"'https://github.com/{{github_owner}}/{{github_repo}}.git'\"",
+          "store_output_as": "repository_url"
+        }
+      ]
+    },
+    {
+      "phase_id": "PHASE_2_GITHUB",
+      "depends_on": [
+        "PHASE_1_PARSE_CONFIG"
+      ],
+      "notify": true,
+      "retry_policy": {
+        "max_attempts": 2
+      },
+      "actions": [
+        {
+          "action_id": "FETCH_OPEN_ISSUES",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$token=$env:GITHUB_TOKEN; if (-not $token) { throw 'Missing GITHUB_TOKEN environment variable.' }; $headers=@{ Authorization='Bearer ' + $token; Accept='application/vnd.github+json' }; Invoke-RestMethod -Uri 'https://api.github.com/repos/{{github_owner}}/{{github_repo}}/issues?state=open' -Headers $headers\"",
+          "store_output_as": "open_issues"
+        },
+        {
+          "action_id": "CREATE_GITHUB_ISSUE",
+          "type": "shell",
+          "condition": "open_issues does NOT contain employee_name",
+          "command": "powershell -NoProfile -Command \"$token=$env:GITHUB_TOKEN; if (-not $token) { throw 'Missing GITHUB_TOKEN environment variable.' }; $headers=@{ Authorization='Bearer ' + $token; Accept='application/vnd.github+json' }; $payload=@{ title='Onboarding: {{employee_name}} - {{employee_role}}'; body='Automated onboarding workflow for {{employee_name}} starting {{employee_start_date}}. Project: {{project_name}}. Repo: {{repository_url}}' }; $body=$payload | ConvertTo-Json -Compress; Invoke-RestMethod -Uri 'https://api.github.com/repos/{{github_owner}}/{{github_repo}}/issues' -Method Post -Headers $headers -Body $body -ContentType 'application/json'\"",
+          "store_output_as": "created_issue"
+        },
+        {
+          "action_id": "VERIFY_GITHUB",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$token=$env:GITHUB_TOKEN; if (-not $token) { throw 'Missing GITHUB_TOKEN environment variable.' }; $headers=@{ Authorization='Bearer ' + $token; Accept='application/vnd.github+json' }; Invoke-RestMethod -Uri 'https://api.github.com/repos/{{github_owner}}/{{github_repo}}/issues?state=open' -Headers $headers\"",
+          "store_output_as": "verification_issues"
+        },
+        {
+          "action_id": "RESOLVE_GITHUB_ISSUE_URL",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$token=$env:GITHUB_TOKEN; if (-not $token) { throw 'Missing GITHUB_TOKEN environment variable.' }; $headers=@{ Authorization='Bearer ' + $token; Accept='application/vnd.github+json' }; $issues=Invoke-RestMethod -Uri 'https://api.github.com/repos/{{github_owner}}/{{github_repo}}/issues?state=open' -Headers $headers; $issue=$issues | Where-Object { $_.title -eq 'Onboarding: {{employee_name}} - {{employee_role}}' } | Select-Object -First 1; if (-not $issue) { throw 'Onboarding issue URL could not be resolved.' }; $issue.html_url\"",
+          "store_output_as": "onboarding_issue_url"
+        }
+      ]
+    },
+    {
+      "phase_id": "PHASE_3_CALENDAR",
+      "depends_on": [
+        "PHASE_2_GITHUB"
+      ],
+      "notify": true,
+      "retry_policy": {
+        "max_attempts": 2
+      },
+      "actions": [
+        {
+          "action_id": "CREATE_CALENDAR_EVENTS",
+          "type": "shell",
+          "command": "python C:\\Users\\PC\\Desktop\\Accomplish\\calendar_automation.py --config C:\\Users\\PC\\Desktop\\Accomplish\\employee_config.md",
+          "store_output_as": "calendar_result"
+        }
+      ]
+    },
+    {
+      "phase_id": "PHASE_4_WORKSPACE_SETUP",
+      "depends_on": [
+        "PHASE_3_CALENDAR"
+      ],
+      "notify": true,
+      "retry_policy": {
+        "max_attempts": 2
+      },
+      "actions": [
+        {
+          "action_id": "VERIFY_GIT_AVAILABLE",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$git=Get-Command git -ErrorAction SilentlyContinue; if (-not $git) { throw 'git is required for PHASE_4_WORKSPACE_SETUP. Install Git for Windows and rerun.' }; Write-Output $git.Path\"",
+          "store_output_as": "git_command_path"
+        },
+        {
+          "action_id": "CREATE_WORKSPACE_FOLDERS",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$base='C:\\Accomplish\\Employees\\{{employee_folder}}'; $docs=Join-Path $base 'docs'; $repo=Join-Path $base 'repo'; New-Item -ItemType Directory -Force -Path $base,$docs,$repo | Out-Null; Write-Output $base\"",
+          "store_output_as": "workspace_root"
+        },
+        {
+          "action_id": "CLONE_REPOSITORY",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$repoPath='C:\\Accomplish\\Employees\\{{employee_folder}}\\repo'; $repoUrl='{{repository_url}}'; $gitFolder=Join-Path $repoPath '.git'; if (Test-Path $gitFolder) { git -C $repoPath remote set-url origin $repoUrl | Out-Null; Write-Output 'repository already initialized'; exit 0 }; $entries=(Get-ChildItem -Force -Path $repoPath | Measure-Object).Count; if ($entries -gt 0) { throw 'Repository directory is not empty and is not a git repository.' }; git clone $repoUrl $repoPath; Write-Output $repoPath\"",
+          "store_output_as": "clone_result"
+        },
+        {
+          "action_id": "CREATE_ONBOARDING_DOC",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$docs='C:\\Accomplish\\Employees\\{{employee_folder}}\\docs'; $onboardingPath=Join-Path $docs 'onboarding.md'; $lines=@('# Onboarding Instructions','','Employee Name: {{employee_name}}','Role: {{employee_role}}','Project Name: {{project_name}}','Repository URL: {{repository_url}}','','## Setup Instructions','1. Open setup.md in the same docs folder.','2. Follow dependency installation steps.','3. Run the project using the provided run command.'); Set-Content -Path $onboardingPath -Value $lines -Encoding UTF8; Write-Output $onboardingPath\"",
+          "store_output_as": "onboarding_doc_path"
+        },
+        {
+          "action_id": "CREATE_SETUP_DOC",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$docs='C:\\Accomplish\\Employees\\{{employee_folder}}\\docs'; $setupPath=Join-Path $docs 'setup.md'; $lines=@('# Developer Setup Guide','','Repository URL: {{repository_url}}','','## Steps','1. Clone repository','   git clone {{repository_url}} C:\\Accomplish\\Employees\\{{employee_folder}}\\repo','2. Install dependencies','   Use your project-specific package manager and lockfile.','3. Run project','   Execute the project run command documented by the repository.'); Set-Content -Path $setupPath -Value $lines -Encoding UTF8; Write-Output $setupPath\"",
+          "store_output_as": "setup_doc_path"
+        },
+        {
+          "action_id": "VERIFY_WORKSPACE_SETUP",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$base='C:\\Accomplish\\Employees\\{{employee_folder}}'; $docs=Join-Path $base 'docs'; $repo=Join-Path $base 'repo'; $result=[ordered]@{ employee_folder=(Test-Path $base); docs_folder=(Test-Path $docs); repo_folder=(Test-Path $repo); repository_cloned=(Test-Path (Join-Path $repo '.git')); onboarding_doc=(Test-Path (Join-Path $docs 'onboarding.md')); setup_doc=(Test-Path (Join-Path $docs 'setup.md')) }; $result | ConvertTo-Json -Compress\"",
+          "store_output_as": "workspace_verification"
+        }
+      ]
+    },
+    {
+      "phase_id": "PHASE_5_SLACK",
+      "depends_on": [
+        "PHASE_4_WORKSPACE_SETUP"
+      ],
+      "notify": true,
+      "actions": [
+        {
+          "action_id": "POST_SLACK_MESSAGE",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$token=$env:SLACK_BOT_TOKEN; if (-not $token) { throw 'Missing SLACK_BOT_TOKEN environment variable.' }; $headers=@{ Authorization='Bearer ' + $token }; $payload=@{ channel='C0AEPMCU6UE'; text='Onboarding completed for {{employee_name}} ({{employee_role}}). GitHub issue: {{onboarding_issue_url}}' }; $body=$payload | ConvertTo-Json -Compress; Invoke-RestMethod -Uri 'https://slack.com/api/chat.postMessage' -Method Post -Headers $headers -Body $body -ContentType 'application/json'\"",
+          "store_output_as": "slack_response"
+        }
+      ]
+    }
+  ],
+  "verification_rules": {
+    "github_issue_exists": "verification_issues contains employee_name",
+    "calendar_events_created": "calendar_result is not null",
+    "workspace_folder_exists": "workspace_verification.employee_folder == true",
+    "repository_cloned": "workspace_verification.repository_cloned == true",
+    "onboarding_documents_created": "workspace_verification.onboarding_doc == true and workspace_verification.setup_doc == true",
+    "slack_message_sent": "slack_response.ok == true"
+  }
+}

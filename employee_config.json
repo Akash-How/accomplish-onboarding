@@ -1,0 +1,36 @@
+{
+  "employee": {
+    "name": "Sarah Chen",
+    "role": "Backend Engineer",
+    "start_date": "2026-05-01",
+    "email": "sarah@example.com"
+  },
+  "project": {
+    "name": "Accomplish Demo Project",
+    "repo_url": "https://github.com/Akash-How/accomplish-demo-project.git"
+  },
+  "workspace": {
+    "workspace_root": "C:\\Accomplish\\Employees",
+    "employee_folder": "SarahChen"
+  },
+  "notifications": {
+    "slack_channel": "C0AEPMCU6UE"
+  },
+  "calendar": {
+    "timezone": "Asia/Kolkata",
+    "meetings": [
+      {
+        "type": "standup",
+        "time": "10:00"
+      },
+      {
+        "type": "manager_1on1",
+        "time": "15:00"
+      },
+      {
+        "type": "team_welcome",
+        "time": "17:00"
+      }
+    ]
+  }
+}
