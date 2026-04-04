@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Accomplish: Employee Onboarding Automation 🚀
 
 Accomplish is a powerful automation tool designed to streamline the onboarding experience for new hires. It bridges the gap between administrative setup and engineering workflows by automating calendar scheduling and tracking onboarding progress.
@@ -74,3 +75,7 @@ Contributions are welcome! Feel free to open an issue or submit a pull request t
 
 ---
 Built with ❤️ by [Akash-How](https://github.com/Akash-How)
+=======
+# accomplish-onboarding
+AI-powered onboarding autopilot that converts structured employee configs into real system actions (folders, GitHub issues, calendar events, Slack notifications).
+>>>>>>> 0e085c98ef837fa620f1a7ccbee61d4279d4b864
