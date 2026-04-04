@@ -1,81 +1,78 @@
-<<<<<<< HEAD
-# Accomplish: Employee Onboarding Automation 🚀
+# Accomplish Onboarding
 
-Accomplish is a powerful automation tool designed to streamline the onboarding experience for new hires. It bridges the gap between administrative setup and engineering workflows by automating calendar scheduling and tracking onboarding progress.
+Accomplish Onboarding is an automated, deterministic workflow system designed to streamline the technical integration of new employees. It translates structured configuration files into a series of coordinated system actions, including cloud service provisioning, local workspace setup, and team communications.
 
----
+## Overview
 
-## ✨ Key Features
+The system operates on a "Plan-then-Execute" model, utilizing a deterministic execution engine to ensure reliability across five distinct phases of the onboarding lifecycle. By centralizing employee data in a single configuration file, Accomplish minimizes manual overhead and eliminates configuration drift during the onboarding process.
 
-- **📅 Smart Calendar Automation**: Automatically schedules Day 1 Standups, Manager 1:1s, and Team Welcome meetings via Google Calendar API.
-- **⚙️ Config-Driven Onboarding**: Manage employee details, roles, and schedules using simple Markdown or JSON configuration files.
-- **🌐 Timezone Aware**: Built-in support for different regions (IST, PST, UTC, etc.) to ensure meetings are scheduled accurately.
-- **🐙 GitHub Integration**: PowerShell scripts to fetch and verify onboarding-related issues directly from your repositories.
-- **📊 Plan Visualization**: Generates deterministic plans for onboarding tasks to ensure nothing is missed.
+## Core Functional Phases
 
----
+### 1. Configuration Analysis
+The system parses human-readable Markdown or machine-readable JSON files to extract critical employee metadata, including:
+*   Identity and Role (Name, Team, Position)
+*   Temporal Data (Start Date, Timezone)
+*   Infrastructural requirements (GitHub repositories, Slack channels)
 
-## 🛠️ Project Structure
+### 2. GitHub Infrastructure
+Automates the creation of employee-specific onboarding issues within designated repositories. It performs existence checks to prevent duplicate issue creation and ensures all relevant project links are attached to the issue body.
+
+### 3. Calendar Orchestration
+Integrates with the Google Calendar API to synchronize scheduled events. The system automatically provisions:
+*   Day 1 Standups
+*   Manager 1:1 sessions
+*   Team Welcome meetings
+Timezone normalization is handled automatically based on the employee's configured region.
+
+### 4. Workspace Provisioning
+Executes local system operations to prepare the developer's physical or virtual environment:
+*   **Directory Scaffolding**: Creates standardized folder structures under `C:\Accomplish\Employees\`.
+*   **Repository Synchronization**: Clones the primary project repository into the local workspace.
+*   **Documentation Generation**: Injects personalized `onboarding.md` and `setup.md` files with project-specific instructions.
+
+### 5. Stakeholder Notification
+Finalizes the workflow by dispatching a completion report to the team via Slack, including direct links to the generated GitHub onboarding assets.
+
+## Project Structure
 
 ```text
 Accomplish/
-├── calendar_automation.py   # Main logic for Google Calendar scheduling
-├── employee_config.md        # Human-readable employee onboarding config
-├── employee_config.json      # Machine-readable employee config
-├── fetch_github_issues.ps1   # Script to track GitHub onboarding issues
-├── check_sarah_issue.ps1     # Specific issue verification script
-├── deterministic_plan.json   # Generated onboarding task plan
-└── demo-project/             # Reference project for new hires
+├── calendar_automation.py       # Core logic for Google Calendar integration
+├── employee_config.md            # Primary human-readable configuration source
+├── employee_config.json          # Machine-readable configuration alternative
+├── deterministic_plan.json       # Execution engine blueprint and phase logic
+├── fetch_github_issues.ps1       # GitHub REST API interface (PowerShell)
+└── demo-project/                 # Sample repository for workspace testing
 ```
 
----
+## Technical Specification
 
-## 🚀 Getting Started
+### Prerequisites
+*   **Runtime**: Python 3.8+
+*   **Shell**: PowerShell 5.1+ (Windows environment recommended)
+*   **Dependencies**: `google-auth`, `google-auth-oauthlib`, `google-api-python-client`
 
-### 1. Prerequisites
-- Python 3.8+
-- A Google Cloud Project with the Calendar API enabled.
-- `credentials.json` (OAuth 2.0 Client ID) in the root directory.
+### Environment Variables
+The following secrets must be configured in the execution environment:
+*   `GITHUB_TOKEN`: PAT with repository write access.
+*   `SLACK_BOT_TOKEN`: Token with `chat:write` permissions.
 
-### 2. Installation
-Install the required Python dependencies:
-```bash
-pip install google-auth google-auth-oauthlib google-api-python-client
-```
-
-### 3. Usage
-Run the calendar automation script with your config:
+### Execution
+To initiate the full onboarding workflow:
 ```bash
 python calendar_automation.py --config employee_config.md
 ```
 
-For GitHub issue tracking:
-```powershell
-./fetch_github_issues.ps1
-```
+## Configuration Schema
 
----
+The `employee_config.md` uses a YAML-like structure inside Markdown to define variables:
 
-## 📄 Configuration
-The `employee_config.md` file allows you to define:
-- Employee name, role, and team.
-- Start date and timezone.
-- Custom meeting types and times.
-- GitHub owner and repository details.
+| Field | Description | Example |
+| :--- | :--- | :--- |
+| `employee.name` | Legal name | Sarah Chen |
+| `employee.start_date` | ISO 8601 date | 2026-04-01 |
+| `calendar.timezone` | Canonical TZ ID | Asia/Kolkata |
+| `github.repo` | Destination repo | accomplish-onboarding |
 
----
-
-## 🛡️ Security
-Sensitive files such as `credentials.json` and `token.pickle` are excluded from version control via `.gitignore` to maintain security.
-
----
-
-## 🤝 Contributing
-Contributions are welcome! Feel free to open an issue or submit a pull request to improve the onboarding experience.
-
----
-Built with ❤️ by [Akash-How](https://github.com/Akash-How)
-=======
-# accomplish-onboarding
-AI-powered onboarding autopilot that converts structured employee configs into real system actions (folders, GitHub issues, calendar events, Slack notifications).
->>>>>>> 0e085c98ef837fa620f1a7ccbee61d4279d4b864
+## Security and Compliance
+All sensitive credentials (`credentials.json`, `token.pickle`) are excluded from repository tracking via `.gitignore`. The system uses OAuth 2.0 and scoped Personal Access Tokens to maintain a principle of least privilege.
