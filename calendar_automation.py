@@ -222,7 +222,15 @@ def main() -> None:
         )
         summary = summary_template.format(name=config["employee_name"])
         link = create_event(service, summary, start_iso, end_iso, timezone_name)
-        created_events.append({"type": meeting_type, "link": link})
+        created_events.append(
+            {
+                "type": meeting_type,
+                "summary": summary,
+                "start": start_iso,
+                "end": end_iso,
+                "link": link,
+            }
+        )
 
     print("CREATED_EVENTS_COUNT=" + str(len(created_events)))
     print(json.dumps({"created_events": created_events}, ensure_ascii=True))

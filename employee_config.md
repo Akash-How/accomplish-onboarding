@@ -1,11 +1,11 @@
 onboarding_version: 1.0
 
 employee:
-  name: Mohan Raj
-  folder: Mohan-Raj
+  name: Sarah
+  folder: Sarah-wrokspace
   role: Junior Backend Engineer
   team: Platform Engineering
-  start_date: 2026-03-03
+  start_date: 2026-04-01
 
 manager:
   name: David Kim

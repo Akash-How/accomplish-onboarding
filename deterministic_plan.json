@@ -2,6 +2,24 @@
   "workflow_id": "employee_onboarding_workspace_provisioning",
   "mode": "plan_then_execute",
   "description": "Deterministic onboarding workflow using Accomplish with config parsing, GitHub, Calendar, workspace provisioning, and Slack integration",
+  "integration_locations": {
+    "github": {
+      "repository_url_template": "https://github.com/{{github_owner}}/{{github_repo}}.git",
+      "api_base_url_template": "https://api.github.com/repos/{{github_owner}}/{{github_repo}}",
+      "auth_env_var": "GITHUB_TOKEN"
+    },
+    "slack": {
+      "api_url": "https://slack.com/api/chat.postMessage",
+      "channel_id": "C0AEPMCU6UE",
+      "auth_env_var": "SLACK_BOT_TOKEN"
+    },
+    "calendar_access": {
+      "script_path": "C:\\Users\\PC\\Desktop\\Accomplish\\calendar_automation.py",
+      "credentials_path": "C:\\Users\\PC\\Desktop\\Accomplish\\credentials.json",
+      "token_path": "C:\\Users\\PC\\Desktop\\Accomplish\\token.pickle",
+      "config_path": "C:\\Users\\PC\\Desktop\\Accomplish\\employee_config.md"
+    }
+  },
   "phases": [
     {
       "phase_id": "PHASE_1_PARSE_CONFIG",
@@ -120,7 +138,7 @@
         {
           "action_id": "CREATE_CALENDAR_EVENTS",
           "type": "shell",
-          "command": "python C:\\Users\\PC\\Desktop\\Accomplish\\calendar_automation.py --config C:\\Users\\PC\\Desktop\\Accomplish\\employee_config.md",
+          "command": "powershell -NoProfile -Command \"$cred='C:\\Users\\PC\\Desktop\\Accomplish\\credentials.json'; $token='C:\\Users\\PC\\Desktop\\Accomplish\\token.pickle'; if ((-not (Test-Path $cred)) -or (-not (Test-Path $token))) { Write-Output 'PHASE_3_CALENDAR_SKIPPED: Missing Google Calendar credentials dependency (credentials.json and/or token.pickle).'; exit 0 }; python C:\\Users\\PC\\Desktop\\Accomplish\\calendar_automation.py --config C:\\Users\\PC\\Desktop\\Accomplish\\employee_config.md\"",
           "store_output_as": "calendar_result"
         }
       ]

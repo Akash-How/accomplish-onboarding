@@ -7,6 +7,7 @@
     "{{employee_role}}",
     "{{start_date}}",
     "{{repo_url}}",
+    "{{issue_repo_url}}",
     "{{workspace_root}}",
     "{{employee_folder}}",
     "{{slack_channel}}"
@@ -26,83 +27,114 @@
           "action_id": "EXTRACT_EMPLOYEE_NAME",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"employee\"\\s*:\\s*\\{[\\s\\S]*?\"name\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"employee\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"name\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "employee_name"
         },
         {
           "action_id": "EXTRACT_EMPLOYEE_ROLE",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"employee\"\\s*:\\s*\\{[\\s\\S]*?\"role\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"employee\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"role\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "employee_role"
         },
         {
           "action_id": "EXTRACT_START_DATE",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"employee\"\\s*:\\s*\\{[\\s\\S]*?\"start_date\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"employee\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"start_date\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "start_date"
         },
         {
           "action_id": "EXTRACT_EMPLOYEE_EMAIL",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"employee\"\\s*:\\s*\\{[\\s\\S]*?\"email\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"employee\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"email\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "employee_email"
         },
         {
           "action_id": "EXTRACT_PROJECT_NAME",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"project\"\\s*:\\s*\\{[\\s\\S]*?\"name\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"project\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"name\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "project_name"
         },
         {
           "action_id": "EXTRACT_REPO_URL",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"project\"\\s*:\\s*\\{[\\s\\S]*?\"repo_url\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"project\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"repo_url\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "repo_url"
+        },
+        {
+          "action_id": "EXTRACT_ISSUE_REPO_URL",
+          "type": "extract",
+          "source": "config_raw",
+          "pattern": "\\\"github\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"issue_repo_url\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
+          "store_output_as": "issue_repo_url"
         },
         {
           "action_id": "EXTRACT_WORKSPACE_ROOT",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"workspace\"\\s*:\\s*\\{[\\s\\S]*?\"workspace_root\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"workspace\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"workspace_root\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "workspace_root"
         },
         {
           "action_id": "EXTRACT_EMPLOYEE_FOLDER",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"workspace\"\\s*:\\s*\\{[\\s\\S]*?\"employee_folder\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"workspace\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"employee_folder\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "employee_folder"
         },
         {
           "action_id": "EXTRACT_SLACK_CHANNEL",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"notifications\"\\s*:\\s*\\{[\\s\\S]*?\"slack_channel\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"notifications\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"slack_channel\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "slack_channel"
         },
         {
           "action_id": "EXTRACT_CALENDAR_TIMEZONE",
           "type": "extract",
           "source": "config_raw",
-          "pattern": "\"calendar\"\\s*:\\s*\\{[\\s\\S]*?\"timezone\"\\s*:\\s*\"([^\"]+)\"",
+          "pattern": "\\\"calendar\\\"\\s*:\\s*\\{[\\s\\S]*?\\\"timezone\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"",
           "store_output_as": "calendar_timezone"
         },
         {
-          "action_id": "EXTRACT_GITHUB_OWNER_FROM_REPO_URL",
+          "action_id": "EXTRACT_GITHUB_OWNER_FROM_ISSUE_REPO_URL",
           "type": "shell",
-          "command": "powershell -NoProfile -Command \"$repo='{{repo_url}}'; if ($repo -match 'github\\.com/([^/]+)/([^/.]+)(\\.git)?$') { $matches[1] } else { throw 'Invalid GitHub repo_url in employee_config.json' }\"",
+          "command": "powershell -NoProfile -Command \"$repo='{{issue_repo_url}}'; if ($repo -match 'github\\.com/([^/]+)/([^/.]+)(\\.git)?$') { $matches[1] } else { throw 'Invalid github.issue_repo_url in employee_config.json' }\"",
           "store_output_as": "github_owner"
         },
         {
-          "action_id": "EXTRACT_GITHUB_REPO_FROM_REPO_URL",
+          "action_id": "EXTRACT_GITHUB_REPO_FROM_ISSUE_REPO_URL",
           "type": "shell",
-          "command": "powershell -NoProfile -Command \"$repo='{{repo_url}}'; if ($repo -match 'github\\.com/([^/]+)/([^/.]+)(\\.git)?$') { $matches[2] } else { throw 'Invalid GitHub repo_url in employee_config.json' }\"",
+          "command": "powershell -NoProfile -Command \"$repo='{{issue_repo_url}}'; if ($repo -match 'github\\.com/([^/]+)/([^/.]+)(\\.git)?$') { $matches[2] } else { throw 'Invalid github.issue_repo_url in employee_config.json' }\"",
           "store_output_as": "github_repo"
+        },
+        {
+          "action_id": "VERIFY_GITHUB_TOKEN",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"if (-not $env:GITHUB_TOKEN) { throw 'Missing GITHUB_TOKEN environment variable.' }; Write-Output 'GITHUB_TOKEN_OK'\"",
+          "store_output_as": "github_token_check"
+        },
+        {
+          "action_id": "VERIFY_ISSUE_REPOSITORY_ACCESS",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$token=$env:GITHUB_TOKEN; $headers=@{ Authorization='Bearer ' + $token; Accept='application/vnd.github+json' }; try { $null = Invoke-RestMethod -Uri 'https://api.github.com/repos/{{github_owner}}/{{github_repo}}' -Headers $headers -ErrorAction Stop; Write-Output 'ISSUE_REPOSITORY_ACCESS_OK' } catch { throw 'Cannot access GitHub issue repository {{github_owner}}/{{github_repo}} with current GITHUB_TOKEN.' }\"",
+          "store_output_as": "issue_repo_access_check"
+        },
+        {
+          "action_id": "VERIFY_SLACK_TOKEN",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"if (-not $env:SLACK_BOT_TOKEN) { throw 'Missing SLACK_BOT_TOKEN environment variable.' }; Write-Output 'SLACK_BOT_TOKEN_OK'\"",
+          "store_output_as": "slack_token_check"
+        },
+        {
+          "action_id": "VERIFY_CALENDAR_CREDENTIALS",
+          "type": "shell",
+          "command": "powershell -NoProfile -Command \"$cred='C:\\Users\\PC\\Desktop\\Accomplish\\credentials.json'; $token='C:\\Users\\PC\\Desktop\\Accomplish\\token.pickle'; if ((Test-Path $cred) -and (Test-Path $token)) { Write-Output 'CALENDAR_CREDENTIALS_READY' } else { Write-Output 'CALENDAR_CREDENTIALS_MISSING: PHASE_6_CALENDAR requires credentials.json and token.pickle.' }\"",
+          "store_output_as": "calendar_credentials_check"
         }
       ]
     },
@@ -137,13 +169,13 @@
         {
           "action_id": "VERIFY_GIT_AVAILABLE",
           "type": "shell",
-          "command": "powershell -NoProfile -Command \"$git=Get-Command git -ErrorAction SilentlyContinue; if (-not $git) { throw 'git is required to clone repositories. Install Git for Windows and rerun.' }; Write-Output $git.Path\"",
+          "command": "powershell -NoProfile -Command \"$git=(Get-Command git -ErrorAction SilentlyContinue).Path; if (-not $git -and (Test-Path 'C:\\Program Files\\Git\\cmd\\git.exe')) { $git='C:\\Program Files\\Git\\cmd\\git.exe' }; if (-not $git) { throw 'git is required to clone repositories. Install Git for Windows and rerun.' }; Write-Output $git\"",
           "store_output_as": "git_path"
         },
         {
           "action_id": "CLONE_PROJECT_REPOSITORY",
           "type": "shell",
-          "command": "powershell -NoProfile -Command \"$repoPath=Join-Path (Join-Path '{{workspace_root}}' '{{employee_folder}}') 'repo'; $repoUrl='{{repo_url}}'; if (Test-Path (Join-Path $repoPath '.git')) { git -C $repoPath remote set-url origin $repoUrl | Out-Null; Write-Output 'repository already cloned'; exit 0 }; $entryCount=(Get-ChildItem -Force -Path $repoPath | Measure-Object).Count; if ($entryCount -gt 0) { throw 'Repo folder is not empty and cannot be used for clone.' }; git clone $repoUrl $repoPath; Write-Output $repoPath\"",
+          "command": "powershell -NoProfile -Command \"$git=(Get-Command git -ErrorAction SilentlyContinue).Path; if (-not $git -and (Test-Path 'C:\\Program Files\\Git\\cmd\\git.exe')) { $git='C:\\Program Files\\Git\\cmd\\git.exe' }; if (-not $git) { throw 'git is required to clone repositories. Install Git for Windows and rerun.' }; $repoPath=Join-Path (Join-Path '{{workspace_root}}' '{{employee_folder}}') 'repo'; $repoUrl='{{repo_url}}'; if (Test-Path (Join-Path $repoPath '.git')) { & $git -C $repoPath remote set-url origin $repoUrl | Out-Null; Write-Output 'repository already cloned'; exit 0 }; $entryCount=(Get-ChildItem -Force -Path $repoPath | Measure-Object).Count; if ($entryCount -gt 0) { throw 'Repo folder is not empty and cannot be used for clone.' }; & $git clone $repoUrl $repoPath; Write-Output $repoPath\"",
           "store_output_as": "clone_result"
         },
         {
@@ -164,13 +196,13 @@
         {
           "action_id": "GENERATE_ONBOARDING_DOC",
           "type": "shell",
-          "command": "powershell -NoProfile -Command \"$docsPath=Join-Path (Join-Path '{{workspace_root}}' '{{employee_folder}}') 'docs'; $filePath=Join-Path $docsPath 'onboarding.md'; $content=@('# Onboarding','',('Employee Name: {{employee_name}}'),('Role: {{employee_role}}'),('Start Date: {{start_date}}'),('Email: {{employee_email}}'),('Project: {{project_name}}'),('Repository URL: {{repo_url}}'),'','## Workspace','{{workspace_root}}\\\\{{employee_folder}}\\\\repo','{{workspace_root}}\\\\{{employee_folder}}\\\\docs','{{workspace_root}}\\\\{{employee_folder}}\\\\setup'); Set-Content -Path $filePath -Value $content -Encoding UTF8; Write-Output $filePath\"",
+          "command": "powershell -NoProfile -Command \"$docsPath=Join-Path (Join-Path '{{workspace_root}}' '{{employee_folder}}') 'docs'; $filePath=Join-Path $docsPath 'onboarding.md'; $content=@('# Onboarding','','Employee Name: {{employee_name}}','Role: {{employee_role}}','Start Date: {{start_date}}','Email: {{employee_email}}','Project: {{project_name}}','Repository URL: {{repo_url}}','','## Workspace','{{workspace_root}}\\{{employee_folder}}\\repo','{{workspace_root}}\\{{employee_folder}}\\docs','{{workspace_root}}\\{{employee_folder}}\\setup'); Set-Content -Path $filePath -Value $content -Encoding UTF8; Write-Output $filePath\"",
           "store_output_as": "onboarding_doc_path"
         },
         {
           "action_id": "GENERATE_SETUP_GUIDE",
           "type": "shell",
-          "command": "powershell -NoProfile -Command \"$setupPath=Join-Path (Join-Path '{{workspace_root}}' '{{employee_folder}}') 'setup'; $filePath=Join-Path $setupPath 'setup_guide.md'; $content=@('# Setup Guide','','1. Clone repository','   git clone {{repo_url}} {{workspace_root}}\\\\{{employee_folder}}\\\\repo','','2. Install dependencies','   pip install -r requirements.txt','','3. Run project','   python src/app.py'); Set-Content -Path $filePath -Value $content -Encoding UTF8; Write-Output $filePath\"",
+          "command": "powershell -NoProfile -Command \"$setupPath=Join-Path (Join-Path '{{workspace_root}}' '{{employee_folder}}') 'setup'; $filePath=Join-Path $setupPath 'setup_guide.md'; $content=@('# Setup Guide','','1. Clone repository','   git clone {{repo_url}} {{workspace_root}}\\{{employee_folder}}\\repo','','2. Install dependencies','   pip install -r requirements.txt','','3. Run project','   python src/app.py'); Set-Content -Path $filePath -Value $content -Encoding UTF8; Write-Output $filePath\"",
           "store_output_as": "setup_guide_path"
         },
         {
@@ -231,7 +263,7 @@
         {
           "action_id": "CREATE_CALENDAR_EVENTS",
           "type": "shell",
-          "command": "python C:\\Users\\PC\\Desktop\\Accomplish\\calendar_automation.py --config-json C:\\Users\\PC\\Desktop\\Accomplish\\employee_config.json",
+          "command": "powershell -NoProfile -Command \"$cred='C:\\Users\\PC\\Desktop\\Accomplish\\credentials.json'; $token='C:\\Users\\PC\\Desktop\\Accomplish\\token.pickle'; if ((-not (Test-Path $cred)) -or (-not (Test-Path $token))) { Write-Output 'PHASE_6_CALENDAR_SKIPPED: Missing Google Calendar credentials dependency (credentials.json and/or token.pickle).'; exit 0 }; python C:\\Users\\PC\\Desktop\\Accomplish\\calendar_automation.py --config-json C:\\Users\\PC\\Desktop\\Accomplish\\employee_config.json\"",
           "store_output_as": "calendar_result"
         }
       ]
