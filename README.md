@@ -41,8 +41,7 @@ Accomplish/
 ├── employee_config.md            # Primary human-readable configuration source
 ├── employee_config.json          # Machine-readable configuration alternative
 ├── deterministic_plan.json       # Execution engine blueprint and phase logic
-├── fetch_github_issues.ps1       # GitHub REST API interface (PowerShell)
-└── demo-project/                 # Sample repository for workspace testing
+└── fetch_github_issues.ps1       # GitHub REST API interface (PowerShell)
 ```
 
 ## Technical Specification

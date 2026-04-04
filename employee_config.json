@@ -6,8 +6,8 @@
     "email": "sarah@example.com"
   },
   "project": {
-    "name": "Accomplish Demo Project",
-    "repo_url": "https://github.com/Akash-How/demo-project"
+    "name": "Accomplish Onboarding System",
+    "repo_url": "https://github.com/Akash-How/accomplish-onboarding"
   },
   "github": {
     "issue_repo_url": "https://github.com/Akash-How/accomplish-onboarding"
